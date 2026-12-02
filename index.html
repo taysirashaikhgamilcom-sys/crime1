@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeWatch – Crime & Violence Awareness Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#5f6b7a;--ac:#c62828;--bd:#e1e5ea;--ok:#2e7d32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#181e26;--tx:#eceff3;--mut:#9aa6b4;--ac:#ef5350;--bd:#2a323d;--ok:#66bb6a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#181e26;--tx:#eceff3;--mut:#9aa6b4;--ac:#ef5350;--bd:#2a323d;--ok:#66bb6a;color-scheme:dark}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header b{color:var(--ac);font-size:1.2rem}
+nav{display:flex;gap:14px;flex:1;flex-wrap:wrap}
+nav a{color:var(--mut);text-decoration:none;font-size:.92rem}nav a:hover{color:var(--ac)}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:1050px;margin:auto;padding:20px}
+section{margin:34px 0}
+h1{font-size:2rem;margin:.2em 0}h2{margin:0 0 12px}
+.hero{background:linear-gradient(135deg,var(--ac),#6a1b1b);color:#fff;border-radius:16px;padding:34px 26px}
+.hero p{max-width:620px;opacity:.92}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.stat{font-size:2rem;font-weight:700;color:var(--ac)}.mut{color:var(--mut);font-size:.88rem}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+svg{width:100%;height:auto;display:block}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd)}th{cursor:pointer;color:var(--mut)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;color:#fff}
+.hi{background:#c62828}.me{background:#ef6c00}.lo{background:#2e7d32}
+details{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:8px}summary{cursor:pointer;font-weight:600}
+form{display:grid;gap:10px;max-width:520px}
+.note{font-size:.82rem;color:var(--mut);border-left:3px solid var(--ac);padding-left:10px}
+footer{text-align:center;color:var(--mut);padding:30px 20px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<b>🛡️ SafeWatch</b>
+<nav><a href="#overview">Overview</a><a href="#trends">Trends</a><a href="#data">Data</a><a href="#quiz">Risk check</a><a href="#safety">Safety</a><a href="#report">Report</a></nav>
+<button id="theme" aria-label="Toggle theme">🌓</button>
+</header>
+<main>
+<div class="hero">
+<h1>Understanding crime & violence</h1>
+<p>An interactive dashboard exploring crime trends, risk factors and prevention. Filter by region, crime type and year, then learn how communities reduce harm.</p>
+</div>
+
+<section id="overview">
+<h2>Overview <span class="mut" id="ovyear"></span></h2>
+<div class="ctl"><label>Year <select id="year"></select></label><label>Region <select id="region"></select></label></div>
+<div class="grid" id="stats"></div>
+<p class="note">Figures are illustrative sample data for a student project. Replace the DATA object in the code with official statistics (for example national crime records or city open-data portals) and cite your source.</p>
+</section>
+
+<section id="trends">
+<h2>Trends</h2>
+<div class="ctl">
+<label>Crime type <select id="ctype"></select></label>
+<button id="mode">Switch to bar chart</button>
+</div>
+<div class="card"><svg id="chart" viewBox="0 0 700 300" role="img" aria-label="Crime trend chart"></svg><div class="mut" id="tip">Hover or tap a point for details.</div></div>
+</section>
+
+<section id="data">
+<h2>Data explorer</h2>
+<div class="ctl"><input id="q" placeholder="Search crime type or region…" style="flex:1;min-width:200px"><button id="csv">⬇ Export CSV</button></div>
+<div class="card tw"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<section id="quiz">
+<h2>Personal safety self-check</h2>
+<div class="card">
+<div class="ctl" id="qs"></div>
+<div id="score" style="font-weight:600"></div>
+<div class="mut">Answer honestly; this is an awareness tool, not a risk assessment.</div>
+</div>
+</section>
+
+<section id="safety">
+<h2>Prevention & safety</h2>
+<details><summary>Street & public-space safety</summary><p>Stay in well-lit, busy areas, share your live location with a trusted contact on late journeys, keep valuables out of sight, and trust your instincts if a situation feels wrong.</p></details>
+<details><summary>Online fraud & cyber-crime</summary><p>Never share OTPs or passwords, verify unexpected payment requests by calling the person directly, use two-factor authentication and treat urgent “prize” or “KYC” messages as suspicious.</p></details>
+<details><summary>Home & community</summary><p>Good lighting, neighbourhood watch groups, secure locks and knowing your neighbours measurably reduce burglary. Community programs, youth mentoring and conflict-resolution training reduce violence over time.</p></details>
+<details><summary>If you witness or experience violence</summary><p>Get to safety first, then call your local emergency number. Document what you can safely remember, and seek support from trusted people or professional victim-support services. Domestic violence and abuse are never the victim’s fault.</p></details>
+</section>
+
+<section id="report">
+<h2>Community report (demo)</h2>
+<form id="rf">
+<select id="rt"></select>
+<input id="rl" placeholder="Area / landmark" required>
+<textarea id="rd" rows="3" placeholder="What happened? (no personal details)" required></textarea>
+<button class="p" type="submit">Submit anonymously</button>
+</form>
+<p class="note">Demo only: reports stay in your browser and are not sent anywhere. For real incidents, contact the police or your local emergency number.</p>
+<div id="rl2" style="margin-top:10px"></div>
+</section>
+</main>
+<footer>SafeWatch · College project · Sample data for educational use</footer>
+
+<script>
+const YEARS=[2019,2020,2021,2022,2023,2024];
+const REGIONS=["All regions","North","South","East","West"];
+const TYPES=["Theft","Assault","Burglary","Robbery","Cyber fraud"];
+// sample incidents per 100k people, by type -> region -> years
+const DATA={
+Theft:{North:[310,280,295,320,335,330],South:[260,240,250,270,280,285],East:[220,205,215,230,240,238],West:[340,300,320,350,360,365]},
+Assault:{North:[150,160,165,158,152,148],South:[110,118,121,115,112,108],East:[130,138,140,135,129,126],West:[120,125,128,122,118,115]},
+Burglary:{North:[90,84,80,78,76,74],South:[70,66,64,62,60,58],East:[85,80,78,76,72,70],West:[95,90,88,84,82,80]},
+Robbery:{North:[45,42,44,46,45,43],South:[30,28,29,31,30,29],East:[38,36,37,39,38,36],West:[52,48,50,53,52,50]},
+"Cyber fraud":{North:[40,62,85,118,150,185],South:[48,70,98,135,172,210],East:[28,44,63,90,118,146],West:[52,78,106,145,184,225]}};
+const $=id=>document.getElementById(id);
+const regs=r=>r==="All regions"?["North","South","East","West"]:[r];
+const val=(t,r,yi)=>Math.round(regs(r).reduce((s,g)=>s+DATA[t][g][yi],0)/regs(r).length);
+const fill=(el,arr)=>el.innerHTML=arr.map(a=>`<option>${a}</option>`).join("");
+fill($("year"),YEARS);$("year").value=YEARS.at(-1);fill($("region"),REGIONS);fill($("ctype"),TYPES);fill($("rt"),TYPES);
+
+function count(el,to){let n=0,st=to/25;const i=setInterval(()=>{n+=st;if(n>=to){n=to;clearInterval(i)}el.textContent=Math.round(n)},20)}
+function stats(){
+const yi=YEARS.indexOf(+$("year").value),r=$("region").value;$("ovyear").textContent=`– ${r}, ${YEARS[yi]}`;
+$("stats").innerHTML=TYPES.map(t=>{const v=val(t,r,yi),p=yi?val(t,r,yi-1):v,ch=yi?((v-p)/p*100).toFixed(1):"0.0";
+return `<div class="card"><div class="mut">${t}</div><div class="stat" data-v="${v}">0</div><div class="mut">per 100k · <b style="color:${ch>0?'var(--ac)':'var(--ok)'}">${ch>0?'▲':'▼'} ${Math.abs(ch)}%</b> vs prior year</div></div>`}).join("");
+document.querySelectorAll(".stat").forEach(e=>count(e,+e.dataset.v));
+chart();table();}
+
+let mode="line";
+function chart(){
+const t=$("ctype").value,r=$("region").value,vals=YEARS.map((_,i)=>val(t,r,i));
+const W=700,H=300,m=45,mx=Math.max(...vals)*1.15,x=i=>m+i*(W-2*m)/(YEARS.length-1),y=v=>H-m-v/mx*(H-2*m);
+let s="";
+for(let k=0;k<=4;k++){const v=mx*k/4;s+=`<line x1="${m}" x2="${W-m}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/><text x="${m-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${Math.round(v)}</text>`}
+if(mode==="line"){
+s+=`<polyline fill="none" stroke="var(--ac)" stroke-width="3" points="${vals.map((v,i)=>x(i)+","+y(v)).join(" ")}"/>`;
+vals.forEach((v,i)=>s+=`<circle cx="${x(i)}" cy="${y(v)}" r="6" fill="var(--ac)" data-i="${i}" style="cursor:pointer"/>`)}
+else{const bw=(W-2*m)/YEARS.length*.6;vals.forEach((v,i)=>{const cx=m+(i+.5)*(W-2*m)/YEARS.length;s+=`<rect x="${cx-bw/2}" y="${y(v)}" width="${bw}" height="${H-m-y(v)}" rx="4" fill="var(--ac)" data-i="${i}" style="cursor:pointer"/>`})}
+YEARS.forEach((yr,i)=>{const cx=mode==="line"?x(i):m+(i+.5)*(W-2*m)/YEARS.length;s+=`<text x="${cx}" y="${H-18}" text-anchor="middle" font-size="12" fill="var(--mut)">${yr}</text>`});
+$("chart").innerHTML=s;
+$("chart").querySelectorAll("[data-i]").forEach(e=>{const f=()=>$("tip").textContent=`${YEARS[e.dataset.i]}: ${vals[e.dataset.i]} ${t.toLowerCase()} incidents per 100k (${r})`;e.onmouseenter=f;e.onclick=f});
+$("mode").textContent=mode==="line"?"Switch to bar chart":"Switch to line chart";}
+
+let sortK=3,asc=false;
+const cols=["Crime type","Region","Year","Rate /100k","Severity"];
+function sev(t){return{Robbery:"hi",Assault:"hi",Burglary:"me",Theft:"lo","Cyber fraud":"me"}[t]}
+function rows(){const q=$("q").value.toLowerCase(),yi=YEARS.indexOf(+$("year").value),o=[];
+TYPES.forEach(t=>regs("All regions").forEach(g=>{if((t+g).toLowerCase().includes(q))o.push([t,g,YEARS[yi],DATA[t][g][yi],t])}));
+return o.sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*(asc?1:-1));}
+function table(){
+$("thead").innerHTML=cols.map((c,i)=>`<th data-k="${i}">${c}${i===sortK?(asc?" ▲":" ▼"):""}</th>`).join("");
+$("thead").querySelectorAll("th").forEach(th=>th.onclick=()=>{const k=+th.dataset.k;asc=k===sortK?!asc:true;sortK=k;table()});
+$("tbody").innerHTML=rows().map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="tag ${sev(r[4])}">${{hi:"Violent",me:"Serious",lo:"Property"}[sev(r[4])]}</span></td></tr>`).join("");}
+
+$("csv").onclick=()=>{const t=[cols.slice(0,4).join(","),...rows().map(r=>r.slice(0,4).join(","))].join("\n");
+const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(t);a.download="crime-data.csv";a.click()};
+
+const QS=["I walk alone at night","I reuse passwords","I share my live location with someone","I click links in unknown messages"];
+const ans=[null,null,null,null];
+$("qs").innerHTML=QS.map((q,i)=>`<div style="flex:1;min-width:210px"><div>${q}</div><select data-q="${i}"><option value="">Choose…</option><option>Yes</option><option>No</option></select></div>`).join("");
+$("qs").querySelectorAll("select").forEach(s=>s.onchange=()=>{ans[s.dataset.q]=s.value;
+if(ans.includes(null)||ans.includes(""))return;
+let risk=0;if(ans[0]==="Yes")risk++;if(ans[1]==="Yes")risk++;if(ans[2]==="No")risk++;if(ans[3]==="Yes")risk++;
+$("score").textContent=["Great habits! Keep it up.","Good, but tighten one habit.","Several risky habits: review the safety tips below.","High exposure: start with passwords and link safety today."][Math.min(risk,3)]});
+
+const reports=[];
+$("rf").onsubmit=e=>{e.preventDefault();reports.unshift({t:$("rt").value,l:$("rl").value,d:$("rd").value});
+$("rl2").innerHTML=reports.map(r=>`<div class="card" style="margin-bottom:8px"><b>${esc(r.t)}</b> · ${esc(r.l)}<div class="mut">${esc(r.d)}</div></div>`).join("");e.target.reset()};
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+$("year").onchange=$("region").onchange=stats;$("ctype").onchange=chart;$("q").oninput=table;
+$("mode").onclick=()=>{mode=mode==="line"?"bar":"line";chart()};
+$("theme").onclick=()=>{const d=document.documentElement,dark=matchMedia("(prefers-color-scheme:dark)").matches;
+const cur=d.dataset.theme||(dark?"dark":"light");d.dataset.theme=cur==="dark"?"light":"dark"};
+stats();
+</script>
+</body>
+</html>
